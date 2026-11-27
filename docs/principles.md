@@ -1,10 +1,10 @@
 # MiniMax H3 原理知识
 
 <p align="center">
-  <img alt="文档版本" src="https://img.shields.io/badge/文档版本-v1.1.5-2563eb?style=for-the-badge">
+  <img alt="文档版本" src="https://img.shields.io/badge/文档版本-v1.2.0-2563eb?style=for-the-badge">
   <img alt="知识语言" src="https://img.shields.io/badge/正文-中文-16a34a?style=for-the-badge">
   <img alt="更新频率" src="https://img.shields.io/badge/更新-每小时-f59e0b?style=for-the-badge">
-  <img alt="最后修订" src="https://img.shields.io/badge/修订-2026--09--30-64748b?style=for-the-badge">
+  <img alt="最后修订" src="https://img.shields.io/badge/修订-2026--11--27-64748b?style=for-the-badge">
 </p>
 
 > [!IMPORTANT]
@@ -28,7 +28,7 @@
 | [4](#4-h3-vae压缩重建与可学习性) | H3-VAE | 效率与 2K 底座 |
 | [5](#5-h3-omni-transformer为任务泛化服务的架构) | Omni-Transformer | 主干结构 |
 | [6](#6-in-context-regeneration2k) | In-Context 2K | 为何不是传统超分 |
-| [7](#7-系统分层原理如何落到能跑什么) | 系统分层 | 本地 vs 完整官方路径 |
+| [7](#7-系统分层原理如何落到能跑什么) | 系统分层 · H3 系列边界 | 本地 vs 完整官方路径；扩展模型 / 音轨开关 / 依赖 |
 | [8](#8-与-fl2va--ref2va-的关系) | FL2VA / Ref2VA | 两个权重同一套原理 |
 | [9](#9-读原理时的常见误区) | 常见误区 | 避坑 |
 | [10](#10-推荐阅读顺序) | 阅读顺序 | 进阶 |
@@ -48,12 +48,14 @@
 | **[OSS]** | MiniMax 开源公告：H3 正式开源 | *Open General Intelligence: MiniMax H3 Is Now Open Source*（英文） | 2026-08-03 · 新闻公告 | [打开原文](https://www.minimax.io/news/minimax-h3-open-source) |
 | **[API-IR]** | Open Platform：创建 H3-Context-IR 任务 | *Create H3-Context-IR Task*（英文） | API 参考 | [打开原文](https://platform.minimax.io/docs/api-reference/video-generation-v2-h3-context-ir) |
 | **[API-R2K]** | Open Platform：创建视频再生成任务 | *Create Video Regeneration Task*（英文） | API 参考 | [打开原文](https://platform.minimax.io/docs/api-reference/video-generation-v2-regeneration) |
-| **[API-GEN]** | Open Platform：创建视频生成任务（含 H3 / H3-Max 模型字段） | *Create Video Generation Task*（英文） | API 参考 | [打开原文](https://platform.minimax.io/docs/api-reference/video-generation-v2-create) |
-| **[GUIDE]** | Open Platform：视频生成指南（H3 与 H3 Max） | *Video Generation guides*（英文） | 产品指南 | [打开原文](https://platform.minimax.io/docs/guides/video-generation) |
+| **[API-GEN]** | Open Platform：创建视频生成任务（含 H3 系列 7 个 `model` 枚举、`generate_audio`、`response_format`） | *Create Video Generation Task*（英文） | API 参考 | [打开原文](https://platform.minimax.io/docs/api-reference/video-generation-v2-create) |
+| **[GUIDE]** | Open Platform：视频生成指南（2026-11 版起仅列 MiniMax-H3；含 `generate_audio` 与再生成双路径说明） | *Video Generation guides*（英文） | 产品指南 | [打开原文](https://platform.minimax.io/docs/guides/video-generation) |
 | **[HF]** | Hugging Face：`MiniMaxAI/MiniMax-H3` 模型卡 | Model card / repo docs（英文为主） | Hub | [打开原文](https://huggingface.co/MiniMaxAI/MiniMax-H3) |
 | **[HF-PG]** | Hugging Face：官方 Prompting Guidance（IR 表面格式） | *Video Prompt Writing Guide* / *Full-Reference Mode Rewrite Output Format Guide*（英文） | Hub 文档 | [base 指南](https://huggingface.co/MiniMaxAI/MiniMax-H3/blob/main/docs/VIDEO_PROMPT_WRITING_GUIDE_base_en.md) · [ref 指南](https://huggingface.co/MiniMaxAI/MiniMax-H3/blob/main/docs/VIDEO_PROMPT_WRITING_GUIDE_ref_en.md) · [skills](https://github.com/MiniMax-AI/MiniMax-H3/tree/main/skills) |
 | **[TRANS]** | Open Platform：透明度 / EU AI Act 训练内容摘要入口 | *Transparency*（英文） | 合规指南 | [打开原文](https://platform.minimax.io/docs/guides/transparency) |
-| **[EU-TC]** | MiniMax H3 训练内容公开摘要（EU AI Act Art.53(1)(d)） | *Public Summary of Training Content for MiniMax H3*（英文 PDF） | 摘要 v1.0 · 标注更新日期 2026-02-08 | [打开 PDF](https://file.cdn.minimax.io/public/8b640d09-235b-4351-a096-2f7bea762e75.pdf) |
+| **[EU-TC]** | MiniMax H3 训练内容公开摘要（EU AI Act Art.53(1)(d)） | *Public Summary of Training Content for MiniMax H3*（英文 PDF） | 摘要 v1.0 · 标注更新日期 2026-02-08（2026-11 起 Transparency 换链至新 PDF，正文仅爬取域名摘要一句改动） | [打开 PDF（现行）](https://file.cdn.minimax.io/public/20a46419-711a-4dd0-8281-caa2bd7b7198.pdf) · [旧链接](https://file.cdn.minimax.io/public/8b640d09-235b-4351-a096-2f7bea762e75.pdf) |
+| **[GH]** | GitHub：`MiniMax-AI/MiniMax-H3` 官方代码仓（依赖与安装说明） | *MiniMax-H3* repo · `requirements.txt` / README（英文） | 代码仓 · 2026-10-28 合并 PR #37 | [打开原文](https://github.com/MiniMax-AI/MiniMax-H3/blob/main/requirements.txt) |
+| **[IMG-GUIDE]** | Open Platform：图像生成指南（MiniMax-H3-Image） | *Image Generation Guide*（英文） | 产品指南 · 2026-11 新增 | [打开原文](https://platform.minimax.io/docs/guides/image-generation) |
 | **[TR]** | H3 技术报告 | *H3 Technical Report*（预告） | **待发布** | — |
 
 社区二手材料若引用，会单独写明并降权，不与上表混排。
@@ -138,10 +140,12 @@
 | **模态与量级区间** | 训练数据覆盖 **文本 / 图像 / 音频 / 视频**：文本约 **10 亿–10 万亿 tokens**；图像 **>10 亿**；音频 **>100 万小时**；视频 **>100 万小时**（模板勾选区间，非精确计量） | [EU-TC] |
 | **采集截止** | 训练用数据获取/采集最晚日期：**2026 年 7 月** | [EU-TC] |
 | **来源类别（定性）** | 使用公开数据集（摘要勾选图/视）；与权利人商业许可及第三方私有许可数据（图/视/音）；使用爬虫 **MINIMAX_UA** 采集公开可访问的图/视/音（尊重 robots.txt，不绕过付费墙/验证码/登录墙）；**未**使用用户与模型或其他产品交互数据训练；使用 **合成文本**（含对图/视/音的文本描述，由多模态理解模型与 LLM 等生成） | [EU-TC] |
+| **爬取域名摘要（2026-11 修订）** | 现行 PDF 把「最相关爬取域名」一栏由泛称「广泛领域与内容语境」改写为「涵盖**自然场景、物体、人物与图表**的资源」；其余模态量级、截止日期、来源类别未变 | [EU-TC] |
+| **同页新增** | Transparency 另列 **H3 Image** 训练内容公开摘要（摘要 v1.0，*Last update* 2026-11-12）——属图像模型 MiniMax-H3-Image，**不**并入本页视频 H3 原理结论 | [TRANS] |
 | **处理措施（定性）** | 文内勾选：非 GPAI 行为准则（含 TDM 权利保留承诺）签署方；爬虫侧尊重 robots.txt；训练数据经预处理/过滤（含过滤模型）以排除不安全或有害内容 | [EU-TC] |
 
 **依据**：[TRANS] · [EU-TC]  
-**原地址**：[Transparency](https://platform.minimax.io/docs/guides/transparency) · [H3 训练内容公开摘要 PDF](https://file.cdn.minimax.io/public/8b640d09-235b-4351-a096-2f7bea762e75.pdf)
+**原地址**：[Transparency](https://platform.minimax.io/docs/guides/transparency) · [H3 训练内容公开摘要 PDF（现行）](https://file.cdn.minimax.io/public/20a46419-711a-4dd0-8281-caa2bd7b7198.pdf) · [旧版 PDF](https://file.cdn.minimax.io/public/8b640d09-235b-4351-a096-2f7bea762e75.pdf) · [H3 Image 摘要 PDF](https://file.cdn.minimax.io/public/83a7b123-c72f-48b0-8c4a-794064d02c23.pdf)
 
 <details>
 <summary><b>原文摘录（英文 → 对照）</b></summary>
@@ -156,6 +160,11 @@
 > —— [EU-TC](https://file.cdn.minimax.io/public/8b640d09-235b-4351-a096-2f7bea762e75.pdf)
 
 **中文对照**：训练数据获取/采集最晚日期为 **2026 年 7 月**；爬虫 **MINIMAX_UA** 用于采集公开可访问的图像、视频与音频，并尊重 robots.txt 等限制。
+
+> Summary of the most relevant domain names crawled: The most relevant domains crawled includes resources spanning natural scenes, objects, people and diagrams.  
+> —— [EU-TC 现行版](https://file.cdn.minimax.io/public/20a46419-711a-4dd0-8281-caa2bd7b7198.pdf)
+
+**中文对照**：最相关的爬取域名摘要：所爬取的主要域名涵盖自然场景、物体、人物与图表类资源。
 
 </details>
 
@@ -355,8 +364,11 @@
 | :---: | --- | :---: |
 | **开源** | **H3-Regenerate-2K** 因系统复杂**尚未开源**，提供 API | [OSS] |
 | **不是通用超分** | 只接受符合 MiniMax-H3 **768P 输出规格**的源视频再生成到 2K；对任意视频做通用放大**不在**该接口能力内 | [API-R2K] |
-| **两种合法输入（二选一）** | ① `source_task_id`：复用本账号已成功的 `/v2/video_generation` 任务输出（需白名单，且任务仍在约 7 天可查询窗口内）；② `content` 中恰好一项 `role=base_video` 的源视频，并附上生成该 768P 时**实际**送入模型的文本与参考素材 | [API-R2K] |
+| **两种合法输入（二选一）** | ① `source_task_id`：复用本账号已成功的 **768P** `/v2/video_generation` 任务输出（需白名单，且任务仍在约 7 天可查询窗口内；2026-11 版明确须为 768P 任务）；② `content` 中恰好一项 `role=base_video` 的源视频，并附上生成该 768P 时**实际**送入模型的文本与参考素材 | [API-R2K] |
 | **最终提示** | `base_video` 模式下，文本必须是生成 768P 时**实际送给模型**的最终 prompt，**不是** Context-IR 处理前的原始用户提示；参考图/视/音也须一致 | [API-R2K][GUIDE] |
+| **可用模型** | 再生成两种入口的 `model` 枚举**仅** `MiniMax-H3`——平台新增的 Highspeed / Lite / Max / Max-Turbo / MG / NC 均**不**进入 In-Context 2K 再生成 | [API-R2K] |
+| **音轨开关 `generate_audio`（2026-11 新增）** | `base_video` 模式默认 `true`（有声），`false` 输出静音视频；`source_task_id` 模式省略时**继承源任务**——源任务若以 `generate_audio=false` 创建，结果**恒为静音**，即便本次传 `true` | [API-R2K][GUIDE] |
+| **静音 ≠ 放宽输入** | 即使 `generate_audio=false`，`base_video` 仍**必须带音轨**；无音轨输入在**异步媒体校验**阶段被拒——拿到 `task_id` 不代表校验通过，须查询最终状态 | [API-R2K][GUIDE] |
 | **768P 源视频规格（摘要）** | 必须有音轨；**24 fps**；宽/高均可被 **32** 整除；面积约在 **768×768～768×1344**；总帧数 **107–362**（步长 17，约 4–15 秒）——这些规格把「什么叫官方 768P 输出」钉死，也解释了为何不能拿任意片源当超分输入 | [API-R2K] |
 
 > [!WARNING]
@@ -374,6 +386,16 @@
 > —— [API-R2K](https://platform.minimax.io/docs/api-reference/video-generation-v2-regeneration)
 
 **中文对照**：该接口只把符合 MiniMax-H3 768P 输出规格的视频再生成到 2K，**不是**通用视频放大接口。
+
+> Setting `generate_audio=false` does not change the input requirements above. Inputs without an audio track are rejected during asynchronous media validation. Receiving a `task_id` does not mean media validation has passed; query the final task status.  
+> —— [API-R2K](https://platform.minimax.io/docs/api-reference/video-generation-v2-regeneration)
+
+**中文对照**：设置 `generate_audio=false` 不改变上述输入要求。无音轨的输入会在异步媒体校验中被拒绝；拿到 `task_id` 并不代表媒体校验已通过，请查询任务最终状态。
+
+> If the source task was created with `generate_audio=false`, the result is always a silent video, regardless of this field.  
+> —— [API-R2K](https://platform.minimax.io/docs/api-reference/video-generation-v2-regeneration)
+
+**中文对照**：若源任务以 `generate_audio=false` 创建，无论本字段如何设置，结果始终为静音视频。
 
 </details>
 
@@ -411,11 +433,50 @@ flowchart TB
 | Base + Context-IR API | 加上官方 Contextual Omni 流水线 | [OSS] |
 | Base + IR + Regenerate-2K | 完整公开叙事的官方质量路径 | [OSS][GUIDE] |
 
-### 7.1 与 MiniMax-H3-Max 的边界（避免原理混淆）
+### 7.1 平台 H3 系列扩展模型（2026-11 版）与原理栈边界
 
 > [!IMPORTANT]
-> **中文要点**  
-> Open Platform 并列提供 **`MiniMax-H3`** 与 **`MiniMax-H3-Max`**。后者是 MiniMax 与 **fal.ai** 联合发布、由 fal.ai 在 **MiniMax H3 开源权重上后训练**、面向**高速生成**的变体——**不是**本页所讲「Context-IR → Base 768P → In-Context Regeneration 2K」同一条官方原理栈的别名。
+> **中文要点（2026-11-27 核对）**  
+> 「创建视频生成任务」的 `model` 已扩到 **7 个**：旗舰 **`MiniMax-H3` / `MiniMax-H3-Highspeed` / `MiniMax-H3-Lite`**，以及扩展模型 **`MiniMax-H3-Max` / `MiniMax-H3-Max-Turbo` / `MiniMax-H3-MG` / `MiniMax-H3-NC`**。但 **Context-IR 端点与 2K 再生成端点的 `model` 仍只有 `MiniMax-H3`**——本页「Context-IR → Base 768P → In-Context Regeneration 2K」原理栈仍只锚定 `MiniMax-H3`。其余变体的训练 / 蒸馏 / 后训练方式，MiniMax **均未公开**，不得据名称推断。
+
+| 模型（原文标识符） | 平台中文定位（转述） | 分辨率 | 时长 | 备注 | 依据 |
+| :---: | --- | :---: | :---: | --- | :---: |
+| `MiniMax-H3` | 高质量视频创作版（本页主线） | 480P / 768P / 2K | 4–15 s | **480P 由 RunningHub 提供服务**，仍用 `MiniMax-H3` 名称、按「H3 系列扩展模型」480P 价计费；指南「输出规格」表仍只写 768P / 2K | [API-GEN][GUIDE] |
+| `MiniMax-H3-Highspeed` | 兼顾质量与速度 | 480P / 768P | 4–15 s | 无 2K | [API-GEN] |
+| `MiniMax-H3-Lite` | 轻量版 | 480P / 768P | 4–15 s | 无 2K；**暂不支持 `adaptive` 画幅**，须指定具体比例 | [API-GEN] |
+| `MiniMax-H3-Max` | 快速生成版 | 480P / 768P | 5–15 s | 无 2K；可用 `extra.prompt_expansion_mode` | [API-GEN] |
+| `MiniMax-H3-Max-Turbo` | H3-Max 的更快、更低价版本 | 480P / 768P | 5–15 s | 无 2K；同样支持 `extra.prompt_expansion_mode` | [API-GEN] |
+| `MiniMax-H3-MG` | 由 **MachGen** 托管的 MiniMax H3，最高 2K | 768P / 2K | 4–15 s | **不支持 480P**；其 2K 是否走同一 In-Context Regeneration **未公开** | [API-GEN] |
+| `MiniMax-H3-NC` | **Nunchux AI** 提供的 MiniMax H3 Fast，用于快速预览与迭代 | 480P / 768P | 4–15 s | 无 2K；**暂不支持 `adaptive`** | [API-GEN] |
+
+> [!WARNING]
+> **一手文档口径变化**：2026-11 版「视频生成指南」与「模型 FAQ」已**不再列出 MiniMax-H3-Max**，也删去了「由 fal.ai 后训练」的说明；API 参考仍保留 `MiniMax-H3-Max` 枚举。下文 H3-Max 对照表与 fal.ai 引文为 **2026-09 版指南**的历史记录，现行一手页面不再复述。
+
+<details>
+<summary><b>原文摘录（英文 → 对照）</b></summary>
+
+> Change the `model` field to switch between the flagship models (MiniMax H3, MiniMax H3 Highspeed, and MiniMax H3 Lite) and other extended models.  
+> —— [API-GEN](https://platform.minimax.io/docs/api-reference/video-generation-v2-create)
+
+**中文对照**：通过修改 `model` 字段，可在旗舰模型（MiniMax H3、MiniMax H3 Highspeed、MiniMax H3 Lite）与其他扩展模型之间切换。
+
+> `MiniMax-H3-MG`: MiniMax H3 hosted by MachGen, with output up to 2K. … `MiniMax-H3-NC`: MiniMax H3 Fast by Nunchux AI, for fast previews and rapid iteration.  
+> —— [API-GEN](https://platform.minimax.io/docs/api-reference/video-generation-v2-create)
+
+**中文对照**：`MiniMax-H3-MG`：由 MachGen 托管的 MiniMax H3，输出最高 2K。……`MiniMax-H3-NC`：Nunchux AI 提供的 MiniMax H3 Fast，用于快速预览与快速迭代。
+
+> `480P` output is served by RunningHub and billed at the MiniMax-H3 480P price under H3 Series Extended Models; no separate model name is needed.  
+> —— [API-GEN](https://platform.minimax.io/docs/api-reference/video-generation-v2-create)
+
+**中文对照**：`480P` 输出由 RunningHub 提供服务，按「H3 系列扩展模型」下 MiniMax-H3 480P 价格计费，无需另填模型名。
+
+</details>
+
+#### 7.1.1 H3-Max 对照（2026-09 版记录，保留备查）
+
+> [!NOTE]
+> **历史口径**  
+> 2026-09 版 Open Platform 并列提供 **`MiniMax-H3`** 与 **`MiniMax-H3-Max`**。后者是 MiniMax 与 **fal.ai** 联合发布、由 fal.ai 在 **MiniMax H3 开源权重上后训练**、面向**高速生成**的变体——**不是**本页所讲「Context-IR → Base 768P → In-Context Regeneration 2K」同一条官方原理栈的别名。
 
 | 对照项 | MiniMax-H3（本页主线） | MiniMax-H3-Max | 依据 |
 | :---: | --- | --- | :---: |
@@ -437,7 +498,7 @@ flowchart TB
 <summary><b>原文摘录（英文 → 对照）</b></summary>
 
 > MiniMax H3 Max: jointly released by MiniMax and fal.ai; a video generation model post-trained by fal.ai on MiniMax H3 and optimized for high-speed generation. It delivers mainstream 480P and 768P output and generates faster than MiniMax H3.  
-> —— [GUIDE](https://platform.minimax.io/docs/guides/video-generation)
+> —— [GUIDE](https://platform.minimax.io/docs/guides/video-generation)（2026-09 版原文；2026-11 现行页已删去此段）
 
 **中文对照**：MiniMax H3 Max 由 MiniMax 与 fal.ai 联合发布；是 fal.ai 在 MiniMax H3 上后训练、面向高速生成优化的视频模型。主流输出为 480P 与 768P，生成速度快于 MiniMax H3。
 
@@ -454,7 +515,53 @@ flowchart TB
 </details>
 
 > [!CAUTION]
-> fal 侧评测排名、吞吐倍数等营销数字**不**写入本页原理结论；需要对照时另查 fal 公告，并降权为合作方叙述。
+> fal 侧评测排名、吞吐倍数等营销数字**不**写入本页原理结论；需要对照时另查 fal 公告，并降权为合作方叙述。同理，MachGen / Nunchux AI / RunningHub 的托管或加速版本**不**等于 MiniMax 官方原理栈。
+
+### 7.2 音轨开关 `generate_audio`：与「原生音画同生」的关系
+
+> [!IMPORTANT]
+> **中文要点（2026-11 新增参数）**  
+> 生成任务（文生 / 图生 / 参考生）新增可选布尔参数 **`generate_audio`**，默认 `true`（输出带音频的视频），`false` 输出**静音视频**；再生成端点亦支持（规则见 §6）。  
+> **原理读法**：这是**产品输出层**开关，**不**改写「Omni-Transformer 联合预测视频与音频 latent」的原理叙述；`false` 时内部是跳过音频解码、仍联合去噪还是走其他路径，**官方未公开**。
+
+| 要点 | 中文说明 | 依据 |
+| :---: | --- | :---: |
+| **适用范围** | 所有生成模式；示例中静音请求为 `MiniMax-H3` · 768P · 6 s | [API-GEN][GUIDE] |
+| **与再生成联动** | 以静音任务为源做 2K 再生成，结果恒静音；`base_video` 仍须带音轨 | [API-R2K] |
+| **响应形态（附带）** | 新增 `response_format`：`task`（默认，字段嵌套在 `task` 对象）/ `flat`（字段平铺到顶层，与任务列表 `items[]` 同形） | [API-GEN] |
+
+<details>
+<summary><b>原文摘录（英文 → 对照）</b></summary>
+
+> Use the optional `generate_audio` parameter to control whether the video includes audio: `true` (default) outputs a video with audio; `false` outputs a silent video.  
+> —— [API-GEN](https://platform.minimax.io/docs/api-reference/video-generation-v2-create)
+
+**中文对照**：使用可选参数 `generate_audio` 控制视频是否包含音频：`true`（默认）输出带音频视频；`false` 输出静音视频。
+
+</details>
+
+### 7.3 MiniMax-H3-Image：同名系列的图像模型（边界）
+
+> [!NOTE]
+> 2026-11 Open Platform 新增 **MiniMax-H3-Image**（及 `MiniMax-H3-Image-Highspeed`）：文生图与图像编辑（1–16 张参考图）、同步接口可流式返回，另有独立的 **H3-Image-Context-IR** 提示增强端点（同步返回增强提示）。它与视频 H3 **共享多少权重 / 是否同一 Omni-Transformer**，官方页面**未说明**——本页不把图像侧参数写成视频 H3 原理结论。  
+> **依据**：[IMG-GUIDE][TRANS] · **原地址**：[图像生成指南](https://platform.minimax.io/docs/guides/image-generation) · [H3-Image-Context-IR API](https://platform.minimax.io/docs/api-reference/image-generation-h3-context-ir)
+
+### 7.4 开源自部署依赖口径（2026-10 更新）
+
+> [!TIP]
+> **中文要点**：官方 GitHub 仓 `requirements.txt` 改为：MiniMax-H3 **在 diffusers 0.39.0 之后才合入主线**，故**钉死到合入提交** `f53d552036a0…` 以保证可复现（不再引用 `minimax-h3` 分支）；文本编码器 Qwen3-VL 需 **transformers ≥ 4.57**；并补充 Visual / Audio VAE 代码直接依赖 `torchvision` / `einops` / `PyYAML`。HF 卡页 diffusers 文档链接同步钉到该提交。
+
+**依据**：[GH][HF] · **原地址**：[requirements.txt](https://github.com/MiniMax-AI/MiniMax-H3/blob/main/requirements.txt) · [HF 模型卡](https://huggingface.co/MiniMaxAI/MiniMax-H3)
+
+<details>
+<summary><b>原文摘录（英文 → 对照）</b></summary>
+
+> MiniMax-H3 was merged after diffusers 0.39.0. Pin the merge commit so installs contain the H3 modular pipeline and remain reproducible. … Qwen3-VL support starts in transformers 4.57.  
+> —— [GH](https://github.com/MiniMax-AI/MiniMax-H3/blob/main/requirements.txt)
+
+**中文对照**：MiniMax-H3 在 diffusers 0.39.0 之后才合入；请钉住该合入提交，以确保安装包含 H3 模块化流水线且可复现。……Qwen3-VL 自 transformers 4.57 起受支持。
+
+</details>
 
 ---
 
@@ -468,7 +575,7 @@ flowchart TB
 | Checkpoint | 条件接口（中文规格摘要） | 依据 |
 | :---: | --- | :---: |
 | **FL2VA** | 文生 / 首末帧：0–2 张图（无图 = 文生视频；单图 = 首或末帧；双图 = 首末帧） | [OSS] |
-| **Ref2VA** | 多参考：图 ≤9；视频 ≤3 段且各约 2–15s、总时长 ≤15s；音频 ≤3 段（须伴随图/视，不能单独作唯一输入）；**混合输入全类型文件总数 ≤12** | [OSS][GUIDE] |
+| **Ref2VA** | 多参考：图 ≤9（平台 2026-11 版补明：参考图宽高比须在 **2:5–5:2**）；视频 ≤3 段且各约 2–15s、总时长 ≤15s；音频 ≤3 段（须伴随图/视，不能单独作唯一输入）；**混合输入全类型文件总数 ≤12** | [OSS][GUIDE] |
 
 **系统级 I/O 摘要（中文）**：输出时长约 **4–15s**；短边默认 **768**；帧率 **24 FPS**；音频约 **32 kHz 立体声**；多种画幅比；对话语言稳定支持 **11** 种（阿拉伯语、中文、英语、法语、德语、意大利语、日语、韩语、葡萄牙语、俄语、西班牙语；其余语言程度不一）。[OSS][HF]
 
@@ -486,6 +593,8 @@ flowchart TB
 | 4 | 把 Turbo / FastH3 / **H3-Max** 当成「同一原理的无损加速」或完整 2K / Context-IR 官方路径 | H3-Max 是 fal 后训练高速变体（平台并列模型）；API 虽也支持参考生，但**无 2K**、**不进** Context-IR 端点，时长/分辨率亦不同；社区 Turbo 更勿与一手原理混谈 | [GUIDE][API-GEN][API-IR][BLOG][OSS] |
 | 5 | 把社区量化剪枝当成架构论文结论 | 多为部署优化；AdaLN 可缓存见开源公告 | [OSS] |
 | 6 | 以为首末帧与多参考可在一次请求里混用 | API 明确两套角色互斥，不能混装 | [API-IR][API-GEN] |
+| 7 | 以为 Highspeed / Lite / Max-Turbo / MG / NC 都走官方 Context-IR + In-Context 2K | 两端点 `model` 枚举仅 `MiniMax-H3`；扩展模型多为合作方托管或加速版，训练方式未公开 | [API-GEN][API-IR][API-R2K] |
+| 8 | 以为 `generate_audio=false` 后可用无音轨视频做 `base_video` | 输入要求不变，无音轨在异步校验阶段被拒；静音源任务再生成恒静音 | [API-R2K][GUIDE] |
 
 ---
 
@@ -500,7 +609,7 @@ flowchart TB
    - [研究博客（英文原文）](https://www.minimax.io/blog/minimax-h3)
    - [开源公告（英文原文）](https://www.minimax.io/news/minimax-h3-open-source)
    - [Context-IR API](https://platform.minimax.io/docs/api-reference/video-generation-v2-h3-context-ir)
-   - [视频生成 API（含 H3 / H3-Max）](https://platform.minimax.io/docs/api-reference/video-generation-v2-create)
+   - [视频生成 API（含 H3 系列 7 个模型）](https://platform.minimax.io/docs/api-reference/video-generation-v2-create)
    - [Regeneration API](https://platform.minimax.io/docs/api-reference/video-generation-v2-regeneration)
    - [HF 模型卡](https://huggingface.co/MiniMaxAI/MiniMax-H3)
 
@@ -515,7 +624,7 @@ flowchart TB
 
 | 问题 | 状态 | 跟踪来源 |
 | --- | :---: | :---: |
-| Tech Report 全文与训练配方细节 | 待发布（博客仍写 *soon*；`/news/minimax-h3` 404；`/docs/h3-technical-report`、`/research/minimax-h3` 仍回首页；**不等于**已有的 [EU-TC] 合规摘要） | [BLOG][EU-TC] |
+| Tech Report 全文与训练配方细节 | 待发布（2026-11-27 复查：`/research/minimax-h3-technical-report` 仍 307 回首页；arXiv / HF Papers 仅第三方论文；博客仍写 *soon*；`/news/minimax-h3` 404；`/docs/h3-technical-report`、`/research/minimax-h3` 仍回首页；**不等于**已有的 [EU-TC] 合规摘要） | [BLOG][EU-TC] |
 | 训练数据精确组成 / 各数据集占比 / 合成数据比例 | [EU-TC] 仅给模态量级区间与来源类别；无细清单或配比 | [EU-TC] |
 | Sparse attention 开源时间表与质量差 | 未公开完整细节；首发开源推理仍为 full attention | [OSS] |
 | Context-IR 内部模型清单与 100K→4K 蒸馏精确流程 | 博客摘要级；**表面字段**已由 [HF-PG] 公开，内部多阶段模型仍未公开 | [BLOG][HF-PG] |
@@ -524,6 +633,9 @@ flowchart TB
 | AdaLN 缓存与社区剪枝的形式化等价条件 | 社区经验为主 | 对照 [OSS] |
 | In-context 2K 与传统超分的系统消融 | 官方定性；缺公开定量表 | [BLOG][OSS] |
 | H3-Max 后训练配方 / 与 Base bit 级差异 | 平台仅定性「fal 后训练 + 高速」；细节未作为 MiniMax Tech Report 发布 | [GUIDE][API-GEN] |
+| Highspeed / Lite / Max-Turbo / MG / NC 的来源与训练方式（蒸馏？后训练？托管原版？） | 平台仅给一句定位（MG=MachGen 托管、NC=Nunchux AI 的 H3 Fast、480P 由 RunningHub 服务）；无技术说明 | [API-GEN] |
+| `generate_audio=false` 的内部实现（是否仍联合去噪音频 latent） | 未公开；仅产品层行为可确认 | [API-GEN][API-R2K] |
+| MiniMax-H3-Image 与视频 H3 的权重 / 架构关系 | 未公开 | [IMG-GUIDE] |
 | H3-Max 参考生与 H3 Ref2VA / Context-IR 质量差 | API 已确认 Max 支持 reference-to-video，但缺公开消融；勿外推为「同 IR 质量」 | [API-GEN][API-IR][GUIDE] |
 
 ---
@@ -540,6 +652,7 @@ flowchart TB
 | **v1.1.3** | 2026-09-23 | 澄清 **H3-Max 在平台 API 亦支持参考生**（图/视/音），但 **Context-IR 端点仍仅 H3**、仍无 2K；补原文摘录与误区/开放问题，避免被二手「Max 无参考」叙述误导；Tech Report 仍未发布 | [API-GEN][GUIDE][API-IR] |
 | **v1.1.4** | 2026-09-29 | 补 Context Intermediate Representation **公开表面格式**：Base 三核心字段与 Ref2VA 六节顺序；来源表增 [HF-PG]（Prompting Guidance / skills）；开放问题区分表面契约与内部流水线；Tech Report 仍未发布 | [HF-PG][HF][API-IR][OSS] |
 | **v1.1.5** | 2026-09-30 | 补 **EU AI Act Art.53(1)(d)** H3 训练内容公开摘要（模态量级区间、采集截止 2026-07、MINIMAX_UA、许可/爬取/合成文本边界）；来源表增 [TRANS][EU-TC]；明确该摘要 **≠** Tech Report；Tech Report 仍未发布 | [TRANS][EU-TC][BLOG] |
+| **v1.2.0** | 2026-11-27 | 平台 H3 系列扩到 **7 个 `model`**（旗舰 H3 / Highspeed / Lite + 扩展 Max / Max-Turbo / MG / NC；H3 480P 由 RunningHub 服务），而 **Context-IR 与 2K 再生成仍仅 `MiniMax-H3`**；新增 `generate_audio` 静音开关及其与再生成的继承 / 输入校验规则、`response_format`；再生成 `source_task_id` 明确须 768P；参考图宽高比 2:5–5:2；指南 / FAQ 已不再列 H3-Max（原 §7.1 改为历史记录）；官方仓依赖钉 diffusers 合入提交、transformers ≥4.57；EU-TC 换新 PDF（爬取域名摘要改写）并新增 H3 Image 摘要；新增 MiniMax-H3-Image 边界说明；来源表增 [GH][IMG-GUIDE]；Tech Report 仍未发布 | [API-GEN][API-R2K][API-IR][GUIDE][GH][HF][TRANS][EU-TC][IMG-GUIDE] |
 
 <!--
 每小时例行维护格式（必须遵守）：
