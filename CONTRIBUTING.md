@@ -11,3 +11,20 @@
 - 改动说明里写清依据 URL。
 - 不确定的数字用「待核实」而不是猜测。
 - 中文为主即可；关键术语可保留英文官方写法（如 `H3-Context-IR`）。
+- 外文来源译成中文，并保留可点击的原文地址。需要强调的结论沿用原理页的彩色提示块（`[!IMPORTANT]` / `[!WARNING]` / `[!TIP]` / `[!NOTE]` / `[!CAUTION]`），不要另造一套标记。
+
+## 不要挪动的路径
+
+定时任务直接读写这些文件。新增笔记可以放在 `docs/` 其他位置，但不要把下列文件改名或改到子目录：
+
+- `docs/principles.md`
+- `docs/community-versions.md`
+- `docs/hf-last-3-months.md`
+- `hf_last3m.json`
+- `README.md` 里的现行窗口句（「共 **N** 个相关仓」「Hub 上 N 仓分类全表」「(N repos, 日期 → 日期)」）
+
+改了学习向的结构后，同步 [知识框架索引](知识框架索引.md)。口径变化写进 [资料核查与使用说明](资料核查与使用说明.md)，不要只改阅读器。
+
+## 本地阅读器
+
+`npm install` 后设置 `LEARNING_AUTH_USER` 和 `LEARNING_AUTH_PASSWORD`，再 `npm start`。不要把账号密码写进仓库、测试夹具以外的默认值，或提交 `.env`。`npm test` 应通过。阅读器只读文档，不要让它回写原理页或 Hub 索引。
