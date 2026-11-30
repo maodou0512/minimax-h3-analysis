@@ -2,19 +2,31 @@
 
 面向研究者与工程师的 **MiniMax H3**（Hailuo 3.0）开放资料整理、架构解读，以及**开源社区发行版对照**。
 
-本仓库**不是**官方推理/训练代码，也**不托管**模型权重。你可以用它快速搞清：
+本仓库**不是**官方推理/训练代码，也**不托管**模型权重。用它搞清四件事：
 
-1. H3 **原理**与设计动机（任务泛化、VAE、Omni-Transformer、In-Context 2K）  
-2. H3 系统怎么拆（开源 Base vs 托管 IR / 2K）  
-3. 本地怎么部署、硬件大概怎么选  
-4. Hugging Face / 社区有哪些量化、Turbo、ControlNet、FastH3 等发行  
+1. H3 **原理**与设计动机（任务泛化、VAE、Omni-Transformer、In-Context 2K）
+2. H3 系统怎么拆（开源 Base vs 托管 IR / 2K）
+3. 本地怎么部署、硬件大概怎么选
+4. Hugging Face / 社区有哪些量化、Turbo、ControlNet、FastH3 等发行
 
 > 主要依据：[官方开源公告](https://www.minimax.io/news/minimax-h3-open-source)（2026-08-03）、[`MiniMaxAI/MiniMax-H3`](https://huggingface.co/MiniMaxAI/MiniMax-H3)、[H3 Open 资源页](https://design.minimax.io/h3)、Hugging Face Hub API 快照。未核实的数字会标明，**不编造榜单分数**。
+>
+> **怎么读**：系统学习走 [知识框架索引](知识框架索引.md)；什么能当事实、什么仍是「未公开 / 待核」，看 [资料核查与使用说明](资料核查与使用说明.md)。历史窗口的仓数留在 [快照目录](docs/snapshots/README.md)，现行全表仍是 Hub 索引原文。
+
+## 浏览器阅读
+
+安装 Node.js 20 或更新版本后，在项目目录运行 `npm install`，设置环境变量 `LEARNING_AUTH_USER` 和 `LEARNING_AUTH_PASSWORD` 后运行 `npm start`，打开 http://127.0.0.1:4173 并登录。服务默认只监听本机，可用 `HOST` 和 `PORT` 配置监听地址和端口。HTTP Basic 认证需要通过 HTTPS 或可信网络使用。
+
+网页可以浏览和搜索本仓库全部 Markdown：原理、架构、变体、能力、部署、对比、社区版本手册、Hub 全量索引、历史快照目录、资料索引、知识框架和核查说明。多个关键词以空格分隔，需全部匹配；双引号匹配完整短语。侧栏按知识分层筛选，文章页有目录。新增 `docs/` 下的 Markdown 后，刷新即可收录。
+
+账号和密码**只**从上述环境变量读取，仓库里没有默认口令。`npm test` 覆盖认证、搜索、路径穿越和文档链接。
 
 ## 先看这几份
 
 | 文档 | 适合谁 | 内容 |
 | --- | --- | --- |
+| **[知识框架索引](知识框架索引.md)** | 想按主题学，而不是按文件名翻 | 原理 / 系统 / 部署 / 社区版本 / Hub / 历史快照，链到章节 |
+| **[资料核查与使用说明](资料核查与使用说明.md)** | 要区分公告、卡页自述和未公开项 | 阅读口径、版本边界、仍未闭合的数字 |
 | **[H3 原理知识](docs/principles.md)** | 想搞懂为什么这样设计 | 任务泛化、Contextual Omni Representation、VAE、Omni-Transformer、In-Context 2K；定期完善 |
 | **[社区版本手册](docs/community-versions.md)** | 要选型、要硬件建议 | 官方 Base、Comfy-Org、GGUF、Turbo、NF4、NVFP4、ControlNet、FastH3 等**代表性发行**详解 + 硬件档位 |
 | **[HF 近 3 个月全量索引](docs/hf-last-3-months.md)** | 要扫全 Hub | **2026-08-30 → 2026-11-30** 共 **1501** 个相关仓，按 15 类列出（创建日 / 下载量 / 链接） |
@@ -30,24 +42,31 @@
 | 线稿/深度/姿态控视频 | `alibaba-pai` **Fun-Controlnet-Union** |
 | 少步 T2VA 学生模型 | **FastH3** Preview（仅 T2VA，见手册） |
 
-## 仓库结构
+## 目录结构
 
 ```
 minimax-h3-analysis/
-├── README.md                 # 本页
+├── README.md                      # 本页：导航入口（周更任务会改下面两处数量/窗口句）
+├── 知识框架索引.md                 # 按知识分层检索
+├── 资料核查与使用说明.md            # 口径、未公开项、版本边界
 ├── NOTICE / CONTRIBUTING.md
-├── hf_last3m.json            # HF 近 3 个月 API 快照（可复现索引）
+├── package.json / server.js       # 本地阅读器
+├── web/  tests/
+├── hf_last3m.json                 # HF 近 3 个月 API 快照（可复现索引，路径保持不动）
 └── docs/
-    ├── principles.md         # 原理知识（定期完善）
-    ├── community-versions.md # 社区发行精选手册
-    ├── hf-last-3-months.md   # Hub 全量分类索引
-    ├── architecture.md       # 架构
-    ├── variants.md           # FL2VA / Ref2VA
-    ├── capabilities.md       # 能力与提示
-    ├── deployment.md         # 部署与 2K 工作流
-    ├── comparison.md         # 对比框架（无虚假榜单）
-    └── sources.md            # 资料链接
+    ├── principles.md              # 原理知识（定期完善，路径保持不动）
+    ├── community-versions.md      # 社区发行精选手册（路径保持不动）
+    ├── hf-last-3-months.md        # Hub 全量分类索引（路径保持不动）
+    ├── snapshots/README.md        # 已发布窗口的仓数目录，不复制全表
+    ├── architecture.md            # 架构
+    ├── variants.md                # FL2VA / Ref2VA
+    ├── capabilities.md            # 能力与提示
+    ├── deployment.md              # 部署与 2K 工作流
+    ├── comparison.md              # 对比框架（无虚假榜单）
+    └── sources.md                 # 资料链接
 ```
+
+定时任务直接读写的五个位置都留在原路径：`docs/principles.md`、`docs/community-versions.md`、`docs/hf-last-3-months.md`、`hf_last3m.json`，以及本页里「共 **N** 个相关仓」「Hub 上 N 仓分类全表」「(N repos, 日期 → 日期)」这三句。
 
 ## H3 是什么
 
@@ -96,11 +115,11 @@ hf download MiniMaxAI/MiniMax-H3 --include "model_index.json" "FL2VA/*" "Ref2VA/
 
 ## 架构速览
 
-- **Packed 多模态序列** + **MM-RoPE**（t, h, w）→ Omni-Transformer  
-- **VisualVAE** `f16t4d24`，再 `1×2×2` patchify（视觉 token 约 32× 空间下采样）  
-- **AudioVAE** 立体声分通道，约 **40 Hz** latent  
-- **AdaLN** 可缓存；社区常做 AdaLN **剪枝**以减小消费级体积  
-- 首发开源推理为 **full attention**；sparse attention 后续单独发布  
+- **Packed 多模态序列** + **MM-RoPE**（t, h, w）→ Omni-Transformer
+- **VisualVAE** `f16t4d24`，再 `1×2×2` patchify（视觉 token 约 32× 空间下采样）
+- **AudioVAE** 立体声分通道，约 **40 Hz** latent
+- **AdaLN** 可缓存；社区常做 AdaLN **剪枝**以减小消费级体积
+- 首发开源推理为 **full attention**；sparse attention 后续单独发布
 
 详见 [`docs/architecture.md`](docs/architecture.md)。
 
@@ -118,9 +137,12 @@ sglang serve   --model-path MiniMaxAI/MiniMax-H3   --num-gpus 4   --ulysses-degr
 
 | 文档 | 内容 |
 | --- | --- |
+| [知识框架索引](知识框架索引.md) | 分层导航、快速查找、阅读路径 |
+| [资料核查与使用说明](资料核查与使用说明.md) | 事实口径、未公开项、本次整理没有重新抓取的范围 |
 | [H3 原理知识](docs/principles.md) | 设计动机与关键机制；知识更新日志 |
 | [社区版本手册](docs/community-versions.md) | 精选开源/社区发行：下载、发布方、特点、硬件 |
 | [HF 近 3 个月全量索引](docs/hf-last-3-months.md) | Hub 上 1501 仓分类全表 |
+| [历史快照目录](docs/snapshots/README.md) | 已发布窗口的仓数；全表仍以现行索引为准 |
 | [架构分析](docs/architecture.md) | Encoder / VAE / Transformer / 2K |
 | [模型变体](docs/variants.md) | FL2VA vs Ref2VA |
 | [能力与提示](docs/capabilities.md) | I/O、Context-IR、护栏 |
@@ -134,10 +156,10 @@ sglang serve   --model-path MiniMaxAI/MiniMax-H3   --num-gpus 4   --ulysses-degr
 
 ## 贡献
 
-纠错、补链接、补新发行欢迎 PR，见 [`CONTRIBUTING.md`](CONTRIBUTING.md)。新增 HF 仓时：精选详解进 `community-versions.md`，全量索引可复扫 `hf_last3m.json` 后更新 `hf-last-3-months.md`。
+纠错、补链接、补新发行欢迎 PR，见 [`CONTRIBUTING.md`](CONTRIBUTING.md)。新增 HF 仓时：精选详解进 `community-versions.md`，全量索引可复扫 `hf_last3m.json` 后更新 `hf-last-3-months.md`。新的学习笔记放进 `docs/`，并在知识框架索引补一行。
 
 ## English summary
 
 **MiniMax H3** (~33B) generates **video + native stereo audio** in one pass (4–15s, 24fps). Open weights cover **H3-Base** (**FL2VA** / **Ref2VA**) at ~768p; **Context-IR** and **Regenerate-2K** stay hosted.
 
-This repo is **docs-only**: [principles](docs/principles.md), architecture notes, deployment pointers, a curated [community release handbook](docs/community-versions.md), and a [full Hugging Face index for the last ~3 months](docs/hf-last-3-months.md) (1501 repos, 2026-08-30 → 2026-11-30). No model weights are hosted here.
+This repo is **docs plus a local reader**: [principles](docs/principles.md), architecture notes, deployment pointers, a curated [community release handbook](docs/community-versions.md), a [knowledge map](知识框架索引.md), and a [full Hugging Face index for the last ~3 months](docs/hf-last-3-months.md) (1501 repos, 2026-08-30 → 2026-11-30). No model weights are hosted here. Start the reader with `LEARNING_AUTH_USER` and `LEARNING_AUTH_PASSWORD` set; there is no built-in account.

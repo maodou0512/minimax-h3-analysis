@@ -9,3 +9,4 @@
 __pycache__/
 MiniMax-H3/
 hf_last3m_categorized.json
+node_modules/
