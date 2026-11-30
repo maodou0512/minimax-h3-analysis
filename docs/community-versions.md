@@ -1,7 +1,7 @@
 # MiniMax H3 开源社区版本手册
 
 > 目标：用一份文档快速看清「有哪些开源/社区发行版、谁发的、怎么下、适合什么硬件、各自优缺点」。  
-> 整理日期：2026-09-11（同日二次扩写）；**2026-09-29 周更**（新增代表性发行见 [§12](#12-2026-09-29-周更新增代表性发行)）；**2026-10-05 周更**（见 [§13](#13-2026-10-05-周更新增代表性发行)）；**2026-10-12 周更**（见 [§14](#14-2026-10-12-周更新增代表性发行)）。社区量化与 VRAM 数字变化很快，**以各仓库 model card 为准**；本页未写死的字段标为「未公开/社区报告」。  
+> 整理日期：2026-09-11（同日二次扩写）；**2026-09-29 周更**（新增代表性发行见 [§12](#12-2026-09-29-周更新增代表性发行)）；**2026-10-05 周更**（见 [§13](#13-2026-10-05-周更新增代表性发行)）；**2026-10-12 周更**（见 [§14](#14-2026-10-12-周更新增代表性发行)）；**2026-11-30 周更**（见 [§15](#15-2026-11-30-周更新增代表性发行)）。社区量化与 VRAM 数字变化很快，**以各仓库 model card 为准**；本页未写死的字段标为「未公开/社区报告」。  
 > **不会编造榜单分数**。许可统一注意：上游多为 [MiniMax H3 Community License](https://huggingface.co/MiniMaxAI/MiniMax-H3/blob/main/LICENSE)（含地域与商业门槛）；部分 Turbo/LoRA 标注 Apache-2.0，使用前请逐仓核对。
 
 ## 0. 先分清三层
@@ -524,9 +524,38 @@ ControlNet 内存：PAI 卡页写明 Transformer(~62 GB)+TE(~62 GB) 难以整装
 - 剔除（删除或不可见）：`Asirus/MiniMax-H3-TaoMate-3Step-Fused-BF16`、`JOYUNGI/nwpxstyle-h3-lora`、`JOYUNGI/pixelart8x-h3-lora`。
 
 
+## 15. 2026-11-30 周更：新增代表性发行
+
+> 依据：Hub API 复扫（窗口 2026-08-30 → 2026-11-30，共 1501 仓；距上一版 10-12 间隔 7 周，窗口前移移出 583 仓、剔除 23 个已删除/不可见仓，见 [hf-last-3-months.md](hf-last-3-months.md)）+ 各仓 model card。以下数字均来自作者卡页；未写明的一律标「未公开」。
+
+### 15.1 官方：MiniMax-H3-Image（图像生成 / 编辑）
+
+| 发行 | 链接 | 要点（卡页） | 未知/注意 |
+| --- | --- | --- | --- |
+| MiniMax-H3-Image | https://huggingface.co/MiniMaxAI/MiniMax-H3-Image | 2026-11-03 建仓；同一 checkpoint 统一文生图与图像编辑（最多 16 张参考图）；约 16 MP 直出（4096×4096 至 6272×2688）；蒸馏为 6 步、无 CFG；DiT 为 H3 架构去掉音频层（33.1B、50 层、BF16）；文本编码器沿用 MiniMax-H3；BF16 DiT 68.65 GB；许可为独立的 MiniMax-H3-Image 社区许可 | 显存需求卡页未在上述摘录中给出，**未公开/待核**；文本编码器不在本仓，需从 `MiniMaxAI/MiniMax-H3` 的 `text_encoder/`（约 66.7 GB）加载 |
+| MiniMax-H3-Image-PE | https://huggingface.co/MiniMaxAI/MiniMax-H3-Image-PE | 可选文生图提示扩写器，NVFP4，17.9 GB | 2026-11-08 建仓 |
+| Comfy-Org/MiniMax-H3-Image | https://huggingface.co/Comfy-Org/MiniMax-H3-Image | ComfyUI 官方重打包（2026-11-08 建仓；抓取时下载量 5238938） | 具体文件与精度、VRAM 未核对，**未公开/待核** |
+| 社区 GGUF | https://huggingface.co/Hearthscale/MiniMax-H3-Image-GGUF | 图像模型的 GGUF 量化（2026-11-10；下载 877337） | 量化档位与 VRAM 未核对 |
+
+### 15.2 视频线：FastH3 Omni / Pika-H3 / lightx2v
+
+| 发行 | 链接 | 要点 | 未知/注意 |
+| --- | --- | --- | --- |
+| FastH3 Omni（Comfy） | https://huggingface.co/FastVideo/FastH3-Omni-Comfy | 最终版 FastH3 Omni-Ref：8 step，ComfyUI 单文件 BF16 与 INT8 ConvRot；支持图像/视频/音频参考生成音视频；配套 FP8 / NVFP4-QAD / MLX 变体（2026-10-17 → 10-21） | 各精度体积与 VRAM 未核对 |
+| Pika-H3-Flex NVFP4 | [QAD](https://huggingface.co/FastVideo/Pika-H3-Flex-NVFP4-QAD) · [FP4Attn-QAD](https://huggingface.co/FastVideo/Pika-H3-Flex-NVFP4-FP4Attn-QAD) | FastVideo 新线（2026-11-01/02） | 卡页细节未核对 |
+| lightx2v Turbo-Fusion | https://huggingface.co/lightx2v/Minimax-H3-Turbo-Fusion | 2026-11-24 新仓（下载 27730） | 要点与 VRAM 未核对 |
+| lightx2v Prompt-Rewriter | [Qwen3.8-27B Ref2VA](https://huggingface.co/lightx2v/MiniMax-H3-Prompt-Rewriter-Qwen3.8-27B-Ref2VA) 等 4 仓 | Qwen3.8-27B / Qwen3.5-9B × FL2VA / Ref2VA 提示改写器（2026-10-29） | VRAM 未公开 |
+| HyperFlow-H3-Flash | https://huggingface.co/VideoRebirthAI/hyperflow-h3-flash | 2026-11-04 新仓（下载 1049856） | 要点未核对 |
+
+### 15.3 未变化 / 待确认
+
+- 官方 `MiniMaxAI/MiniMax-H3` 仍为唯一视频基座仓；本周未逐仓核对 TaoMate-H3 / XGEN-JING 状态（**待确认**）。
+- 本节仅登记新增仓的存在与卡页可见事实；未验证任何社区 VRAM / 速度数字。
+
+
 ## 附：Hugging Face 近 3 个月全量索引
 
 主手册只精写代表性发行。若需要 **Hub 上近 3 个月出现的全部相关仓**（量化镜像、Turbo、FastH3、LoRA、ControlNet、MLX、实验合并等），见：
 
-**[docs/hf-last-3-months.md](hf-last-3-months.md)**（2026-07-12 → 2026-10-12，共 1211 仓）
+**[docs/hf-last-3-months.md](hf-last-3-months.md)**（2026-08-30 → 2026-11-30，共 1501 仓）
 
