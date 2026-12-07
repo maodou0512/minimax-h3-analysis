@@ -526,7 +526,7 @@ ControlNet 内存：PAI 卡页写明 Transformer(~62 GB)+TE(~62 GB) 难以整装
 
 ## 15. 2026-11-30 周更：新增代表性发行
 
-> 依据：Hub API 复扫（窗口 2026-08-30 → 2026-11-30，共 1501 仓；距上一版 10-12 间隔 7 周，窗口前移移出 583 仓、剔除 23 个已删除/不可见仓，见 [hf-last-3-months.md](hf-last-3-months.md)）+ 各仓 model card。以下数字均来自作者卡页；未写明的一律标「未公开」。
+> 依据：Hub API 复扫（窗口 2026-09-07 → 2026-12-07，共 1454 仓；距上一版 10-12 间隔 7 周，窗口前移移出 583 仓、剔除 23 个已删除/不可见仓，见 [hf-last-3-months.md](hf-last-3-months.md)）+ 各仓 model card。以下数字均来自作者卡页；未写明的一律标「未公开」。
 
 ### 15.1 官方：MiniMax-H3-Image（图像生成 / 编辑）
 
@@ -553,9 +553,22 @@ ControlNet 内存：PAI 卡页写明 Transformer(~62 GB)+TE(~62 GB) 难以整装
 - 本节仅登记新增仓的存在与卡页可见事实；未验证任何社区 VRAM / 速度数字。
 
 
+## 16. 2026-12-07 周更：新增代表性发行
+
+> 仅登记 2026-11-30 → 12-07 间新出现、较有代表性的仓；只写卡页可见事实（API 标签），**未核对任何 VRAM / 速度 / 基准数字**。
+
+| 发行 | 链接 | 要点（API 标签可见） | 未知/注意 |
+| --- | --- | --- | --- |
+| sfumato-ai NVFP4 | https://huggingface.co/sfumato-ai/MiniMax-H3-NVFP4 | 2026-12-02 建仓；NVFP4 量化，标签含 svdquant / gptq / awq / smoothquant；下载 52692 | 具体精度配方、体积与 VRAM **未核对** |
+| AXERA-TECH AX8860 | https://huggingface.co/AXERA-TECH/MiniMax-H3-AX8860 | 2026-11-30；面向 Axera AX8860 的 H3 仓；下载 27701 | 部署要求、速度**未公开/待核** |
+| Roland2531 RDNA4 | https://huggingface.co/Roland2531/MiniMax-H3-RDNA4-RX9070 | 2026-12-02；AMD ROCm / RDNA4 (RX9070)，标签含 w6a8 / w4a8，基于 Comfy-Org/MiniMax-H3 | VRAM 与画质**未核对** |
+| TextEncoder 量化 | https://huggingface.co/ansteinhuynh/MiniMax-H3-TextEncoder-ComfyUI-Quants | 2026-12-01；Qwen3-VL-32B 文本编码器的 GGUF / int8 / 4-5bit 量化 | 各档体积与 VRAM **未核对** |
+
+未变化：官方仍为 `MiniMaxAI/MiniMax-H3` / `-Image` / `-Image-PE`；本周未发现新的官方包或 ControlNet 变化（ControlNet 类仍为 4 仓）。
+
 ## 附：Hugging Face 近 3 个月全量索引
 
 主手册只精写代表性发行。若需要 **Hub 上近 3 个月出现的全部相关仓**（量化镜像、Turbo、FastH3、LoRA、ControlNet、MLX、实验合并等），见：
 
-**[docs/hf-last-3-months.md](hf-last-3-months.md)**（2026-08-30 → 2026-11-30，共 1501 仓）
+**[docs/hf-last-3-months.md](hf-last-3-months.md)**（2026-09-07 → 2026-12-07，共 1454 仓）
 
