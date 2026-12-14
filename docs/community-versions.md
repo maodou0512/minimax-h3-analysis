@@ -566,9 +566,24 @@ ControlNet 内存：PAI 卡页写明 Transformer(~62 GB)+TE(~62 GB) 难以整装
 
 未变化：官方仍为 `MiniMaxAI/MiniMax-H3` / `-Image` / `-Image-PE`；本周未发现新的官方包或 ControlNet 变化（ControlNet 类仍为 4 仓）。
 
+## 17. 2026-12-14 周更：新增代表性发行
+
+> 仅登记 2026-12-07 → 12-14 前后新出现/新被索引、较有代表性的仓；只写 API 标签可见事实，**未核对任何 VRAM / 速度 / 基准数字**。
+
+| 发行 | 链接 | 要点（API 标签可见） | 未知/注意 |
+| --- | --- | --- | --- |
+| sfumato-ai AnyFlow2 | https://huggingface.co/sfumato-ai/AnyFlow2-H3-safetensors | 2026-12-07；标签含 anyflow2 / lora / arxiv:2612.05524；下载 32767 | 加速倍数与 VRAM **未核对** |
+| CCP6 DopeRef | https://huggingface.co/CCP6/DopeRef | 2026-12-10；hybrid-merge / ref2va / fl2va / lora；下载 10713 | 合并配方与 VRAM **未核对** |
+| Comfy-Org SenseNova-Realita | https://huggingface.co/Comfy-Org/SenseNova-Realita | 2026-12-10；Comfy-Org 新仓，finetune 自 MiniMaxAI/MiniMax-H3，license:other | 是否官方推荐**待确认** |
+| TensorForger Steppe-H3-Video | https://huggingface.co/TensorForger/Steppe-H3-Video | 2026-12-08；latent-upscaler / 视频超分 / 插帧 | 要点与 VRAM **未核对** |
+| MobiusDevelopment Uncensored Q4_K_M | https://huggingface.co/MobiusDevelopment/MiniMax-H3-Uncensored-Q4_K_M | 2026-12-07；GGUF Q4_K_M，stable-diffusion.cpp，not-for-all-audiences | 体积与 VRAM **未核对**；使用需注意合规 |
+| n4than101 Singularity | https://huggingface.co/n4than101/Minimax-h3_Singularity | 2026-12-12；fine-tuned，comfyui | 细节**未核对** |
+
+未变化：官方仍为 `MiniMaxAI/MiniMax-H3` / `-Image` / `-Image-PE`；ControlNet 类 5 仓（较上周 +1，按分类统计）；本周另有 13 个 Playtime-AI 等仓已删除/转私有而剔除。
+
 ## 附：Hugging Face 近 3 个月全量索引
 
 主手册只精写代表性发行。若需要 **Hub 上近 3 个月出现的全部相关仓**（量化镜像、Turbo、FastH3、LoRA、ControlNet、MLX、实验合并等），见：
 
-**[docs/hf-last-3-months.md](hf-last-3-months.md)**（2026-09-07 → 2026-12-07，共 1454 仓）
+**[docs/hf-last-3-months.md](hf-last-3-months.md)**（2026-09-14 → 2026-12-14，共 1457 仓）
 
